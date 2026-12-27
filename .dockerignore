@@ -1,0 +1,31 @@
+# Dependencias locales
+node_modules
+**/node_modules
+
+# Compilacion y pruebas
+dist
+coverage
+.nyc_output
+
+# Git
+.git
+.gitignore
+
+# Variables y secretos locales
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Archivos del sistema y editores
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+
+# Evidencias del laboratorio
+evidencias/

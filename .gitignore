@@ -54,3 +54,13 @@ pids
 
 # Diagnostic reports (https://nodejs.org/api/report.html)
 report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+
+# Laboratorio 3 - archivos locales y sensibles
+jenkins-values.yaml
+*.kubeconfig
+kubeconfig-*.yaml
+.env
+.env.*
+node_modules/
+dist/
+coverage/

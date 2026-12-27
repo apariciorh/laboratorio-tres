@@ -1,98 +1,117 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Laboratorio 3 - Mi despliegue CI/CD en Kubernetes
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+**Alumno:** Ricardo Aparicio  
+**Proyecto:** Aplicación web NestJS con pipeline CI/CD en Kubernetes.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## 1. Descripción
 
-## Description
+Este laboratorio implementa un flujo CI/CD para construir, probar, publicar y desplegar una aplicación web en un clúster Kubernetes local.
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## 2. Tecnologías utilizadas
 
-## Project setup
+- Node.js 26 y NestJS.
+- pnpm 10.34.10.
+- Docker y Docker Hub.
+- Kubernetes local (Docker Desktop).
+- Jenkins.
+- BuildKit rootless.
+- Helm.
 
-```bash
-$ pnpm install
-```
+## 3. Aplicación
 
-## Compile and run the project
+La aplicación dispone de dos endpoints:
 
-```bash
-# development
-$ pnpm run start
+- `GET /`: devuelve un mensaje de bienvenida.
+- `GET /lab`: muestra las variables de entorno `AMBIENTE` y `API_KEY`.
 
-# watch mode
-$ pnpm run start:dev
+## 4. Construcción de imagen
 
-# production mode
-$ pnpm run start:prod
-```
+La imagen se publica en Docker Hub:
 
-## Run tests
+`rhaparicio/laboratorio-tres`
 
-```bash
-# unit tests
-$ pnpm run test
+La etiqueta utilizada para la publicación manual inicial es:
 
-# e2e tests
-$ pnpm run test:e2e
+`ricardo-aparicio`
 
-# test coverage
-$ pnpm run test:cov
-```
+El pipeline genera etiquetas basadas en el identificador corto del commit.
 
-## Deployment
+## 5. Despliegue en Kubernetes
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+Los recursos se despliegan en el namespace:
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+`ns-ricardo-aparicio`
 
-```bash
-$ pnpm install -g @nestjs/mau
-$ mau deploy
-```
+Recursos implementados:
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+- ConfigMap: `config-ricardo-aparicio`
+- Secret: `secret-ricardo-aparicio`
+- Deployment: `app-ricardo-aparicio`
+- Service: `svc-ricardo-aparicio`
 
-## Resources
+El Deployment utiliza dos réplicas.
 
-Check out a few resources that may come in handy when working with NestJS:
+## 6. Pipeline CI/CD
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+El archivo `Jenkinsfile` define las siguientes etapas:
 
-## Support
+1. `install`: instala las dependencias.
+2. `test`: ejecuta pruebas unitarias y end-to-end.
+3. `build`: compila la aplicación.
+4. `push`: construye y publica la imagen en Docker Hub.
+5. `deploy`: actualiza el Deployment en Kubernetes.
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+Jenkins utiliza un agente Kubernetes definido en `agent.yaml`.
 
-## Stay in touch
+## 7. Archivos principales
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+| Archivo | Descripción |
+|---|---|
+| `Dockerfile` | Construcción de la imagen |
+| `.dockerignore` | Exclusiones del contexto Docker |
+| `Jenkinsfile` | Pipeline CI/CD |
+| `agent.yaml` | Definición del agente Jenkins |
+| `entrega.yaml` | Recursos Kubernetes |
+| `jenkins-deployer-rbac.yaml` | Permisos de despliegue |
+| `README.md` | Documentación del proyecto |
 
-## License
+## 8. Ejecución local
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+Instalar dependencias:
+
+    pnpm install --frozen-lockfile
+
+Ejecutar pruebas:
+
+    pnpm exec jest --runInBand
+    pnpm exec jest --config ./test/jest-e2e.json --runInBand
+
+Compilar:
+
+    pnpm run build
+
+## 9. Verificación en Kubernetes
+
+Consultar los recursos:
+
+    kubectl get pods -n ns-ricardo-aparicio
+    kubectl get deployment -n ns-ricardo-aparicio
+    kubectl get svc -n ns-ricardo-aparicio
+
+Consultar la aplicación mediante port-forward:
+
+    kubectl port-forward -n ns-ricardo-aparicio svc/svc-ricardo-aparicio 8080:80
+
+En otra terminal:
+
+    curl http://localhost:8080/
+    curl http://localhost:8080/lab
+
+## 10. Evidencias
+
+La carpeta `evidencias/` contendrá las capturas y registros que demuestran la ejecución del pipeline y el funcionamiento del despliegue.
+
+## 11. Repositorios
+
+- **GitHub:** https://github.com/apariciorh/laboratorio-tres
+- **Docker Hub:** https://hub.docker.com/r/rhaparicio/laboratorio-tres
